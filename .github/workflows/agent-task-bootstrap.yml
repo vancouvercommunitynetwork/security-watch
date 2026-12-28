@@ -1,0 +1,168 @@
+name: Bootstrap agent task
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_key:
+        description: Unique lowercase key for this task; reuse it only to resume a failed run
+        required: true
+        type: string
+      task_title:
+        description: Title for the task issue and draft pull request
+        required: true
+        type: string
+      task_description:
+        description: Requirements and context for the coding agent
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: agent-task-bootstrap-${{ github.repository }}-${{ inputs.task_key }}
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Create or resume the issue, branch, and draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          TASK_KEY: ${{ inputs.task_key }}
+          TASK_TITLE: ${{ inputs.task_title }}
+          TASK_DESCRIPTION: ${{ inputs.task_description }}
+        run: |
+          set -Eeuo pipefail
+          trap 'status=$?; echo "::error::Bootstrap stopped at line ${LINENO} (exit ${status}); inspect this step before retrying."' ERR
+
+          fail() {
+            echo "::error::$*" >&2
+            exit 1
+          }
+
+          [[ "$TASK_KEY" =~ ^[a-z0-9][a-z0-9-]{0,48}$ ]] \
+            || fail "task_key must be 1-49 lowercase letters, digits, or hyphens and start with a letter or digit."
+          [[ -n "${TASK_TITLE//[[:space:]]/}" ]] || fail "task_title must not be empty."
+          [[ ${#TASK_TITLE} -le 200 ]] || fail "task_title must be 200 characters or fewer."
+          [[ "$TASK_TITLE" != *$'\n'* && "$TASK_TITLE" != *$'\r'* ]] \
+            || fail "task_title must be a single line."
+          [[ -n "${TASK_DESCRIPTION//[[:space:]]/}" ]] || fail "task_description must not be empty."
+          [[ ${#TASK_DESCRIPTION} -le 12000 ]] || fail "task_description must be 12,000 characters or fewer."
+
+          default_branch="$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.default_branch')" \
+            || fail "Could not read the repository default branch."
+          [[ "$GITHUB_REF_NAME" == "$default_branch" ]] \
+            || fail "Run this workflow from the repository default branch (${default_branch})."
+
+          develop_ref="$(git ls-remote --heads origin refs/heads/develop)" \
+            || fail "Could not check whether origin/develop exists."
+          if [[ -n "$develop_ref" ]]; then
+            base_branch="develop"
+          else
+            main_ref="$(git ls-remote --heads origin refs/heads/main)" \
+              || fail "Could not check whether origin/main exists."
+            [[ -n "$main_ref" ]] || fail "Neither origin/develop nor origin/main exists."
+            base_branch="main"
+          fi
+
+          task_fingerprint="$(printf '%s\0%s' "$TASK_TITLE" "$TASK_DESCRIPTION" | sha256sum | cut -d ' ' -f 1)"
+          issue_marker="<!-- agent-task-key:${TASK_KEY}:${task_fingerprint} -->"
+          marker_prefix="<!-- agent-task-key:${TASK_KEY}:"
+          issue_filter=".[] | select(.pull_request == null) | select((.body // \"\") | contains(\"${marker_prefix}\")) | .number"
+          issue_numbers="$(gh api --paginate --jq "$issue_filter" \
+            "repos/${GITHUB_REPOSITORY}/issues?state=all&per_page=100")" \
+            || fail "Could not check for an existing issue with this task key."
+
+          if [[ -n "$issue_numbers" ]]; then
+            mapfile -t issue_matches <<< "$issue_numbers"
+            ((${#issue_matches[@]} == 1)) \
+              || fail "task_key matches multiple issues; resolve the duplicate markers before retrying."
+            issue_number="${issue_matches[0]}"
+            existing_issue_body="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" --jq '.body // ""')" \
+              || fail "Could not read existing issue #${issue_number}."
+            [[ "$existing_issue_body" == *"$issue_marker"* ]] \
+              || fail "task_key is already used with different task details; choose a new key."
+          else
+            issue_body="$(printf '%s\n\n%s\n\n%s\n' "$issue_marker" "## Task" "$TASK_DESCRIPTION")"
+            issue_number="$(gh api --method POST "repos/${GITHUB_REPOSITORY}/issues" \
+              -f "title=${TASK_TITLE}" -f "body=${issue_body}" --jq '.number')" \
+              || fail "Could not create the task issue."
+          fi
+          [[ "$issue_number" =~ ^[0-9]+$ ]] || fail "GitHub returned an invalid issue number."
+
+          issue_state="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" --jq '.state')" \
+            || fail "Could not check issue #${issue_number}."
+          [[ "$issue_state" == "open" ]] \
+            || fail "Issue #${issue_number} is closed; refusing to create or resume work for it."
+          issue_url="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" --jq '.html_url')" \
+            || fail "Could not read the URL for issue #${issue_number}."
+
+          branch="agents/issue-${issue_number}-${TASK_KEY}"
+          branch_ref="$(git ls-remote --heads origin "refs/heads/${branch}")" \
+            || fail "Could not check whether origin/${branch} exists."
+          if [[ -n "$branch_ref" ]]; then
+            git fetch --no-tags origin "+refs/heads/${branch}:refs/remotes/origin/${branch}" \
+              || fail "Could not fetch existing branch ${branch}."
+            git switch --create "$branch" --track "origin/${branch}" \
+              || fail "Could not check out existing branch ${branch}."
+          else
+            git fetch --no-tags origin "refs/heads/${base_branch}:refs/remotes/origin/${base_branch}" \
+              || fail "Could not fetch base branch ${base_branch}."
+            git switch --create "$branch" "refs/remotes/origin/${base_branch}" \
+              || fail "Could not create branch ${branch} from ${base_branch}."
+            mkdir -p .github/agent-tasks
+            task_file=".github/agent-tasks/issue-${issue_number}.md"
+            {
+              printf '# %s\n\n' "$TASK_TITLE"
+              printf 'Issue: %s\n\n' "$issue_url"
+              printf '%s\n' "$TASK_DESCRIPTION"
+            } > "$task_file"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "$task_file"
+            git commit -m "docs: initialize agent task #${issue_number}" \
+              || fail "Could not commit the task brief."
+            git push --set-upstream origin "$branch" \
+              || fail "Could not push branch ${branch}; the issue is preserved and the same key can be retried."
+          fi
+
+          existing_prs="$(gh pr list --head "$branch" --state all \
+            --json number,url,state,baseRefName \
+            --jq '.[] | [.number, .url, .state, .baseRefName] | @tsv')" \
+            || fail "Could not check for an existing pull request."
+          if [[ -n "$existing_prs" ]]; then
+            mapfile -t pr_matches <<< "$existing_prs"
+            ((${#pr_matches[@]} == 1)) \
+              || fail "Branch ${branch} has multiple pull requests; resolve them before retrying."
+            IFS=$'\t' read -r pr_number pr_url pr_state pr_base <<< "${pr_matches[0]}"
+            [[ "$pr_base" == "$base_branch" ]] \
+              || fail "Pull request #${pr_number} targets ${pr_base}, not ${base_branch}; refusing to create another."
+            [[ "$pr_state" == "OPEN" ]] \
+              || fail "Pull request #${pr_number} is ${pr_state}; refusing to create a duplicate."
+          else
+            pr_body="$(printf 'Closes #%s\n\nCreated from task key `%s`. The initial task brief is in `.github/agent-tasks/issue-%s.md`.' \
+              "$issue_number" "$TASK_KEY" "$issue_number")"
+            pr_url="$(gh pr create --draft --title "$TASK_TITLE" --body "$pr_body" \
+              --base "$base_branch" --head "$branch")" \
+              || fail "Could not create the draft pull request; the issue and branch are preserved for a same-key retry."
+          fi
+
+          {
+            printf '## Agent task bootstrap complete\n\n'
+            printf -- '- Issue: [%s](%s)\n' "$issue_number" "$issue_url"
+            printf -- '- Base: `%s`\n' "$base_branch"
+            printf -- '- Branch: `%s`\n' "$branch"
+            printf -- '- Draft pull request: %s\n' "$pr_url"
+          } >> "$GITHUB_STEP_SUMMARY"
