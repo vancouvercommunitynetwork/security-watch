@@ -1,25 +1,20 @@
-# Agent task automation
+# GitHub Copilot coding-agent workflow
 
-The **Bootstrap agent task** GitHub Actions workflow creates a task issue, a feature branch, and a linked draft pull request. It is a manual scaffold for a human or coding agent; it does not start an agent or depend on Copilot-specific webhook or API access.
+Use GitHub Copilot's native issue-assignment flow for coding tasks in this repository. This repo does not add a task-bootstrap GitHub Actions workflow, custom webhook/API, or automation for other agents.
 
-## For repository operators
+## Start a task
 
-1. Ensure the workflow is present on the repository's default branch and that repository settings allow GitHub Actions to create and approve pull requests.
-2. Open **Actions → Bootstrap agent task → Run workflow** from the default branch.
-3. Provide:
-   - `task_key`: a unique 1–49 character lowercase key using letters, digits, and hyphens, such as `refresh-threat-model-2026-12`.
-   - `task_title`: a single-line title of at most 200 characters.
-   - `task_description`: the requirements and context for the agent, at most 12,000 characters.
-4. Review the workflow summary for the issue, selected base, branch, and draft PR.
-
-The workflow prefers `develop` when that remote branch exists and otherwise uses `main`. It refuses to proceed if neither branch exists or if dispatched from a ref other than the repository's default branch. A new branch is named `agents/issue-<number>-<task_key>` and begins with the task brief at `.github/agent-tasks/issue-<number>.md`, giving the draft PR an initial change.
+1. Create a GitHub issue with the task title, requirements, and relevant context. If GitHub's Copilot issue-creation experience is available, assign Copilot while creating the issue; otherwise create the issue and assign Copilot from its **Assignees** menu.
+2. Confirm GitHub Copilot cloud agent is enabled for the repository and select **Copilot** as the assignee. Add any extra task-specific guidance in the optional prompt.
+3. Select `develop` as the base branch when it exists; otherwise select `main`. This preserves the repository's develop-to-main review convention.
+4. Copilot works on a `copilot/` branch and opens a draft pull request for human review. Review and merge it through the normal repository process; Copilot does not merge it.
 
 ## For coding agents
 
-After an operator dispatch succeeds, continue on the branch named in the workflow summary, read its task brief, and develop the existing draft PR. Keep the task brief and PR linked to the issue; do not create a second issue, branch, or PR for the same task.
+When a task is assigned to GitHub Copilot, use the issue as the source of truth and follow the selected base branch. Continue the existing Copilot task and draft PR rather than creating duplicate issues, branches, or pull requests. Add follow-up requirements to the pull request after assignment so Copilot receives them.
 
-## Permissions, retries, and failures
+## Availability and scope
 
-The workflow grants only `contents: write`, `issues: write`, and `pull-requests: write` to `GITHUB_TOKEN`. It serializes runs with the same task key and records a fingerprint of the title and description in the issue. Re-running with the same key and unchanged details resumes the existing issue, branch, and open PR. Use a new key for a new task; reusing a key with changed details fails rather than silently attaching work to the wrong issue.
+Issue assignment is the entry point; repository configuration does not create issues from arbitrary prompts or call Copilot APIs. If Copilot is unavailable in the repository or the requester lacks permission to use it, report that limitation instead of falling back to a generic workflow or another agent.
 
-Failures stop the workflow and do not delete resources already created. Inspect the failed step and repository state, then retry with the same key and unchanged details. The workflow reuses an existing open PR only when it targets the expected base; it fails on closed or merged PRs, conflicting PRs, or a closed issue instead of creating duplicates. Branch protection or repository Actions settings can still prevent the token from pushing or opening a PR.
+See GitHub's documentation for [assigning issues to Copilot](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-on-github), [starting a task with Copilot agents](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/kick-off-a-task), and [repository custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions).

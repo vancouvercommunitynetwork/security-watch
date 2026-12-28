@@ -103,9 +103,9 @@ Recommended Cloudflare dashboard values, to use only after the configuration is 
 - Promote only reviewed changes to `main`.
 - The current checkout has only `main` and a feature branch locally; no `develop` branch is currently checked out or configured in this worktree.
 
-## Agent task automation
+## GitHub Copilot coding-agent tasks
 
-Repository operators can use the manual [agent task automation](docs/agent-task-automation.md) workflow to create an issue, feature branch, and draft PR. When assigned a bootstrapped task, continue on the branch and PR it created and read the task brief in `.github/agent-tasks/`; do not create duplicates.
+Use the native issue-assignment process in [the Copilot coding-agent guide](docs/agent-task-automation.md). This repository does not configure a generic task-bootstrap workflow.
 
 ## Documentation
 
