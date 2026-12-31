@@ -56,7 +56,7 @@ npm run dev:wrangler
 
 ## Cloudflare Workers Static Assets
 
-`wrangler.jsonc` configures an assets-only Worker, with `assets.directory` set to `./dist` and `build.command` set to `npm run build`. Wrangler builds the static Astro site before deployment; no adapter or Worker script is needed.
+`wrangler.jsonc` configures an assets-only Worker, with `assets.directory` set to `./dist`, `build.command` set to `npm run build`, and an intentionally empty top-level `previews` block required by Cloudflare Wrangler Preview. Wrangler builds the static Astro site before deployment; no adapter or Worker script is needed.
 
 Deploy with the pinned project-local Wrangler CLI:
 
@@ -65,12 +65,12 @@ npm run deploy
 # or: npx wrangler deploy
 ```
 
-For a local deployment check that does not upload anything or require Cloudflare authentication, run `npx wrangler deploy --dry-run`. To serve the site locally through Wrangler, run `npm run dev:wrangler`.
+For a local deployment check that does not upload anything or require Cloudflare authentication, run `npx wrangler deploy --dry-run`. To serve the site locally through Wrangler, run `npm run dev:wrangler`. Keep the `previews` block in the Wrangler config even when no preview-specific values are needed; Cloudflare's GitHub Preview workflow requires it.
 
 ## Deployment gotchas
 
 - This repository is static-only. Do not add runtime rendering, server endpoints, or an SSR adapter.
-- Workers Static Assets publishes the files in `dist/`; `wrangler.jsonc` is the source of truth for the Worker name, compatibility date, assets directory, and build command.
+- Workers Static Assets publishes the files in `dist/`; `wrangler.jsonc` is the source of truth for the Worker name, compatibility date, assets directory, build command, and required previews configuration.
 - Deploying to Cloudflare requires access to a Cloudflare account with Workers enabled and Wrangler authentication. No account ID is committed to this repository.
 - AstroWind styles and theme tokens are third-party material; preserve the MIT attribution and license in `THIRD-PARTY-NOTICES.md`.
 - Do not configure Cloudflare Pages Git integration for this workflow.
