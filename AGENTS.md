@@ -9,18 +9,19 @@ This file gives durable repository guidance to Cursor, Claude, and other AI-assi
 - `npm run build` creates a static site in `dist/`; `npm run preview` serves that built output locally.
 - `astro.config.mjs` sets `output: "static"`, so pages are prerendered at build time.
 - Tailwind is not installed or configured.
-- There is no Wrangler configuration, Cloudflare adapter, or Cloudflare deployment configuration in the repository. Cloudflare Pages is intended to deploy through Git integration configured in the Cloudflare dashboard.
+- `wrangler.jsonc` deploys the generated `dist/` directory as Cloudflare Workers Static Assets. Wrangler runs `npm run build` before deployment.
+- The site does not use a Cloudflare Astro adapter or a Worker entrypoint; it is a static-assets-only deployment.
 
-Do not report the site as deployed unless a deployment has been verified. Do not claim that Tailwind, Wrangler, or a Cloudflare adapter is present.
+Do not report the site as deployed unless a deployment has been verified. Do not claim that Tailwind or a Cloudflare adapter is present.
 
 ## Intended stack
 
 - Static Astro site, with `astro build` writing production output to `dist/`
 - All pages must be prerendered at build time. Keep `output: "static"`; do not opt pages out of prerendering, add server endpoints, or introduce runtime rendering.
-- Cloudflare Pages Git integration deploys the generated `dist/` directory.
+- Wrangler deploys `dist/` as Workers Static Assets; `wrangler.jsonc` owns this configuration.
 - Tailwind should be treated as a future enhancement unless it is explicitly added and configured.
 
-Do not add `@astrojs/cloudflare` or Wrangler configuration for this static Git-integrated Pages deployment. An adapter is appropriate only if the project intentionally moves to SSR.
+Do not add `@astrojs/cloudflare`, a Worker entrypoint, or runtime rendering for this static deployment.
 
 ## Astro commands
 
@@ -31,44 +32,45 @@ The project uses npm and defines these scripts:
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "dev:wrangler": "wrangler dev",
+    "deploy": "wrangler deploy"
   }
 }
 ```
 
-Install dependencies and run the local development server or build preview with:
+Install dependencies and run the local development server or previews with:
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npm run preview
+npm run dev:wrangler
 ```
 
-Run `npm run build` before `npm run preview`; the preview serves the generated static files in `dist/`.
+`npm run preview` serves Astro's generated static files in `dist/`. `npm run dev:wrangler` uses Wrangler's local Workers runtime and the configured build command.
 
-## Cloudflare Pages Git integration
+## Cloudflare Workers Static Assets
 
-Cloudflare Pages deployment is configured by connecting the GitHub repository in the Cloudflare dashboard. Do not add Workers deployment configuration to this repository to set up Pages.
+`wrangler.jsonc` configures an assets-only Worker, with `assets.directory` set to `./dist` and `build.command` set to `npm run build`. Wrangler builds the static Astro site before deployment; no adapter or Worker script is needed.
 
-Use these Pages project settings:
+Deploy with the pinned project-local Wrangler CLI:
 
-- Connect the `vancouvercommunitynetwork/security-watch` GitHub repository.
-- Root directory: `/`
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Production branch: `main`
-- Build environment variable: `NODE_VERSION=22.23.4` (Node.js 22, matching the package's minimum supported version).
-- Enable branch preview deployments. Git-integrated Pages creates preview deployments for non-production branches and pull requests without changing the production deployment.
+```bash
+npm run deploy
+# or: npx wrangler deploy
+```
 
-The build command generates the static site; Pages publishes the contents of `dist/`. No deploy or preview CLI command is needed for this Git integration. For local verification, use `npm run build` followed by `npm run preview`; this does not require Cloudflare credentials.
+For a local deployment check that does not upload anything or require Cloudflare authentication, run `npx wrangler deploy --dry-run`. To serve the site locally through Wrangler, run `npm run dev:wrangler`.
 
 ## Deployment gotchas
 
 - This repository is static-only. Do not add runtime rendering, server endpoints, or an SSR adapter.
-- Cloudflare Pages Git integration uses `npm run build` and publishes `dist/`. Do not document `[assets]` or `wrangler deploy` as Pages configuration; those are Workers deployment concepts.
+- Workers Static Assets publishes the files in `dist/`; `wrangler.jsonc` is the source of truth for the Worker name, compatibility date, assets directory, and build command.
+- Deploying to Cloudflare requires access to a Cloudflare account with Workers enabled and Wrangler authentication. No account ID is committed to this repository.
 - Tailwind is not installed or configured. Reuse existing CSS patterns if styling is added; do not add Tailwind casually.
-- Verify the Pages dashboard settings against the intended repository root, build command, output directory, production branch, and Node.js version.
+- Do not configure Cloudflare Pages Git integration for this workflow.
 
 ## Preferred git workflow
 
@@ -79,9 +81,8 @@ The build command generates the static site; Pages publishes the contents of `di
 ## Documentation
 
 Primary Astro docs: https://docs.astro.build
-Cloudflare Pages Git integration: https://developers.cloudflare.com/pages/configuration/git-integration/
-Cloudflare Pages build configuration: https://developers.cloudflare.com/pages/configuration/build-configuration/
-Cloudflare Pages build image and Node.js versions: https://developers.cloudflare.com/pages/configuration/build-image/
+Cloudflare Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/
+Wrangler configuration: https://developers.cloudflare.com/workers/wrangler/configuration/
 
 Consult these guides before related changes:
 

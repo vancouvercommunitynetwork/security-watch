@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "security-watch",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist",
+  },
+  "build": {
+    "command": "npm run build",
+  },
+}
