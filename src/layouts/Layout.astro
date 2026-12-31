@@ -1,0 +1,49 @@
+---
+import { Font } from 'astro:assets';
+import '../assets/styles/tailwind.css';
+import CustomStyles from '../components/CustomStyles.astro';
+import ApplyColorMode from '../components/common/ApplyColorMode.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "VCN's Digital Safety Response Hub",
+  description = 'Stay safe online with clear, plain-English security news and practical advice. We share current alerts, explain common scams, and give simple steps to protect your accounts, devices, and privacy.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="2xl:text-[20px]">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
+    <Font cssVariable="--font-inter" preload />
+    <CustomStyles />
+    <ApplyColorMode />
+    <title>{title}</title>
+  </head>
+  <body class="antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
+    <header class="border-b border-default/10">
+      <div class="mx-auto flex w-full max-w-7xl items-center px-5 py-5 sm:px-8">
+        <a
+          aria-label="Security Watch home"
+          class="font-heading text-xl font-semibold tracking-tight text-heading"
+          href="/"
+        >
+          Security Watch
+        </a>
+      </div>
+    </header>
+    <main class="mx-auto flex w-full max-w-7xl flex-1 px-5 py-14 sm:px-8 sm:py-20">
+      <article class="markdown-content mx-auto w-full max-w-3xl">
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>
