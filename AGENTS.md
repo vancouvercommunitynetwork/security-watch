@@ -76,6 +76,10 @@ The build command generates the static site; Pages publishes the contents of `di
 - Do not update `main` until a change is reviewed and accepted.
 - Promote only reviewed changes to `main`.
 
+## GitHub Copilot coding-agent tasks
+
+Use the native issue-assignment process in [the Copilot coding-agent guide](docs/agent-task-automation.md). This repository does not configure a generic task-bootstrap workflow.
+
 ## Documentation
 
 Primary Astro docs: https://docs.astro.build
