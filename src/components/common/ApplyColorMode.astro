@@ -1,0 +1,28 @@
+---
+---
+
+<script is:inline define:vars={{ defaultTheme: 'system' }}>
+  function applyTheme(theme) {
+    document.documentElement.classList[theme === 'dark' ? 'add' : 'remove']('dark');
+  }
+
+  function resolveTheme() {
+    if (
+      (defaultTheme && defaultTheme.endsWith(':only')) ||
+      (!localStorage.theme && defaultTheme !== 'system')
+    ) {
+      return defaultTheme.replace(':only', '');
+    }
+    if (
+      localStorage.theme === 'dark' ||
+      (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
+      return 'dark';
+    }
+    return 'light';
+  }
+
+  applyTheme(resolveTheme());
+
+  document.addEventListener('astro:after-swap', () => applyTheme(resolveTheme()));
+</script>
