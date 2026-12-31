@@ -29,7 +29,7 @@ components:
   brand-navigation-link:
     textColor: "{colors.text-heading-light}"
     typography: "{typography.title}"
-  greeting:
+  markdown-content:
     textColor: "{colors.text-heading-light}"
     typography: "{typography.display}"
 ---
@@ -40,9 +40,9 @@ components:
 
 **Creative North Star: "AstroWind's Adaptable Clarity"**
 
-This North Star is derived from the user-pinned AstroWind theme, not from confirmed user research. The implementation incorporates the upstream `Layout.astro`, `tailwind.css`, `CustomStyles.astro`, and `ApplyColorMode.astro` foundations, adapted from AstroWind commit `14e1a691f80548dcc36370847b1a02c0d0b12821`. The system pairs Inter typography with a blue-led palette and neutral light/dark surfaces, expressed through CSS-first Tailwind tokens. Keep it adaptable to each surface rather than making the one-screen placeholder's composition a global rule.
+This North Star is derived from the user-pinned AstroWind theme, not from confirmed user research. The implementation incorporates the upstream `Layout.astro`, `tailwind.css`, `CustomStyles.astro`, and `ApplyColorMode.astro` foundations, adapted from AstroWind commit `14e1a691f80548dcc36370847b1a02c0d0b12821`. The system pairs Inter typography with a blue-led palette and neutral light/dark surfaces, expressed through CSS-first Tailwind tokens. Keep it adaptable to each surface rather than making the current homepage composition a global rule.
 
-The current home page is a minimal example of that world: a text wordmark and one greeting on a flat page, with no imported demo content. Other surfaces should continue to use the same tokens while choosing components and density that fit their confirmed purpose. **Key Characteristics:**
+The current home page uses a text wordmark above a content-led Markdown page: a clear heading, short introduction, and concise list. It does not import AstroWind demo content. Other surfaces should continue to use the same tokens while choosing components and density that fit their confirmed purpose. **Key Characteristics:**
 - Blue primary and secondary roles with a purple accent.
 - Inter as the sans-serif family for headings and body text.
 - Light and dark neutral surfaces selected from the visitor's system preference.
@@ -53,7 +53,7 @@ The current home page is a minimal example of that world: a text wordmark and on
 The palette is led by a vivid blue primary against neutral white or near-black surfaces, with secondary blue and purple retained as AstroWind theme tokens.
 
 ### Primary
-- **AstroWind Blue** (#0161ef / `rgb(1 97 239)`): The only accent used in the current greeting, applied to the “world!” portion.
+- **AstroWind Blue** (#0161ef / `rgb(1 97 239)`): The primary accent; the current Markdown list uses it for bullet markers.
 
 ### Secondary
 - **Deep Blue** (#0154cf / `rgb(1 84 207)`): AstroWind secondary theme token; no secondary-role instance appears in the current implementation.
@@ -79,25 +79,25 @@ The palette is led by a vivid blue primary against neutral white or near-black s
 **Body Font:** Inter for the page default and heading families.
 **Label/Mono Font:** None used by the current implementation.
 
-**Character:** Inter provides a clean, neutral, highly legible voice, with tight tracking used on the wordmark and greeting. The atmosphere language is derived from the pinned AstroWind treatment, not a confirmed brand study.
+**Character:** Inter provides a clean, neutral, highly legible voice, with tight tracking used on the wordmark and page heading. The atmosphere language is derived from the pinned AstroWind treatment, not a confirmed brand study.
 
 ### Hierarchy
-- **Display** (700, 36px below 640px, 48px from 640px, 72px from 768px, 1.25 line-height, -0.025em tracking): The sole greeting headline.
+- **Display** (700, responsive 30px/36px, tight tracking): The Markdown page heading.
 - **Title** (600, 20px, 1.4 line-height, -0.025em tracking): The “Security Watch” text wordmark.
 
 ## Layout
 
-The current placeholder uses a single centered container with a 1280px maximum width, 20px horizontal padding below 640px and 32px from 640px upward. Its wordmark sits in a compact top strip, and the greeting is centered in the remaining viewport. These are the observed home-page values, not a fixed layout requirement for every future surface.
+The current page uses a 1280px maximum-width shell with a compact wordmark header and a centered, 768px maximum-width article. Horizontal padding is 20px below 640px and 32px at larger widths; the article uses 56px vertical padding below 640px and 80px from 640px upward. These are the observed home-page values, not a fixed layout requirement for every future surface.
 
-The heading remains on one line at both captured desktop and mobile widths. Other page structures should follow their own content and task while retaining AstroWind's responsive container and spacing conventions where appropriate.
+The heading wraps naturally when needed and the intro/list keep a readable line-height. Other page structures should follow their own content and task while retaining AstroWind's responsive container and spacing conventions where appropriate.
 
 ## Elevation & Depth
 
-The current placeholder uses flat surfaces with no shadows; its header is separated by a one-pixel divider. No project-level shadow tokens or elevated components have been established in this implementation.
+The current page uses flat surfaces with no shadows; its header is separated by a one-pixel divider. No project-level shadow tokens or elevated components have been established in this implementation.
 
 ## Shapes
 
-The current wordmark and greeting are plain text without a surrounding shape or clipping. The header uses a neutral divider. No project-level radius scale is established by the current page.
+The current wordmark and Markdown content are plain text without a surrounding shape or clipping. The header uses a neutral divider. No project-level radius scale is established by the current page.
 
 ## Components
 
@@ -108,12 +108,12 @@ The current wordmark and greeting are plain text without a surrounding shape or 
 - **Behavior:** The link points to `/` and has an accessible label of “Security Watch home.”
 - **Layout:** Left-aligned in the header container.
 
-### Greeting
-- **Shape:** Plain heading text on a transparent page.
-- **Typography:** Inter, 700 weight, 36px/48px/72px at mobile/small/medium-and-up breakpoints, 1.25 line-height, tight tracking.
-- **Color:** Heading text for “Hello,” and primary blue for “world!”.
-- **Behavior:** It remains static; no entrance, hover, or interactive behavior is implemented.
-- **Layout:** Centered in the main region on both axes.
+### Markdown Content
+- **Shape:** Semantic heading, paragraph, and bulleted list on a transparent page.
+- **Typography:** Inter with a responsive heading and spacious body leading.
+- **Color:** Theme heading and default text roles; primary blue bullet markers.
+- **Behavior:** Static content; no entrance or interactive behavior is implemented.
+- **Layout:** Left-aligned in a centered, readable-width article.
 
 ## Do's and Don'ts
 

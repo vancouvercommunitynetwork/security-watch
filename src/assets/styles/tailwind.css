@@ -125,3 +125,23 @@
 .dd *:first-child {
   margin-top: 0;
 }
+
+.markdown-content h2 {
+  @apply font-heading text-3xl font-bold leading-tight tracking-tight text-heading sm:text-4xl;
+}
+
+.markdown-content > p {
+  @apply mt-6 text-lg leading-8 text-default;
+}
+
+.markdown-content ul {
+  @apply mt-8 list-disc space-y-5 pl-6 text-default marker:text-primary;
+}
+
+.markdown-content li {
+  @apply pl-2 leading-7;
+}
+
+.markdown-content strong {
+  @apply font-semibold text-heading;
+}

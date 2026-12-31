@@ -10,8 +10,8 @@ interface Props {
 }
 
 const {
-  title = 'Security Watch',
-  description = 'A placeholder homepage for Security Watch.',
+  title = "VCN's Digital Safety Response Hub",
+  description = 'Stay safe online with clear, plain-English security news and practical advice. We share current alerts, explain common scams, and give simple steps to protect your accounts, devices, and privacy.',
 } = Astro.props;
 ---
 
@@ -29,6 +29,21 @@ const {
     <title>{title}</title>
   </head>
   <body class="antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
-    <slot />
+    <header class="border-b border-default/10">
+      <div class="mx-auto flex w-full max-w-7xl items-center px-5 py-5 sm:px-8">
+        <a
+          aria-label="Security Watch home"
+          class="font-heading text-xl font-semibold tracking-tight text-heading"
+          href="/"
+        >
+          Security Watch
+        </a>
+      </div>
+    </header>
+    <main class="mx-auto flex w-full max-w-7xl flex-1 px-5 py-14 sm:px-8 sm:py-20">
+      <article class="markdown-content mx-auto w-full max-w-3xl">
+        <slot />
+      </article>
+    </main>
   </body>
 </html>

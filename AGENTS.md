@@ -4,7 +4,7 @@ This file gives durable repository guidance to Cursor, Claude, and other AI-assi
 
 ## Repository status
 
-`security-watch` is a minimal Astro project with a placeholder home page:
+`security-watch` is a minimal Astro project with a static Markdown home page:
 
 - `npm run build` creates a static site in `dist/`; `npm run preview` serves that built output locally.
 - `astro.config.mjs` sets `output: "static"`, so pages are prerendered at build time.
@@ -22,7 +22,7 @@ Do not report the site as deployed unless a deployment has been verified. Do not
 - Wrangler deploys `dist/` as Workers Static Assets; `wrangler.jsonc` owns this configuration.
 - Tailwind CSS v4 is installed and configured via the Vite plugin. AstroWind's theme styles are in `src/assets/styles/tailwind.css` and `shadcn.css`; its color tokens and color-mode component are in `src/components/CustomStyles.astro` and `src/components/common/ApplyColorMode.astro`.
 - `src/layouts/Layout.astro` is adapted from AstroWind's upstream base layout; keep static page metadata and rendering needs local to this project.
-- Keep the home page minimal until product content is confirmed; do not add AstroWind demo pages or unsupported product claims.
+- Keep the home page limited to the content approved in `src/pages/index.md`; do not add AstroWind demo pages or further unsupported product claims.
 
 Do not add `@astrojs/cloudflare`, a Worker entrypoint, or runtime rendering for this static deployment.
 

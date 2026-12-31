@@ -26,14 +26,14 @@ Assumption, not confirmed: readers and submitters are members of the public.
 
 ## Capabilities and Constraints
 
-- The current home page is a placeholder. This request makes its visible content “Hello, world!”; it does not imply that a resource catalogue or in-product submission flow already exists.
+- The home page uses the copy supplied for `src/pages/index.md`. That requested copy is not independent evidence that alerts, guides, or incident-response services are implemented; no resource catalogue or in-product submission flow is established here.
 - Keep the site statically rendered with Astro and deploy its built assets through Wrangler Workers Static Assets.
 - Preserve Security Watch's existing contribution guidance and licensing.
 
 ## Brand Commitments
 
 - Keep the product name Security Watch.
-- The user selected the official AstroWind theme as the visual system for the home-page placeholder.
+- The user selected the official AstroWind theme as the visual system for the home page.
 - Preserve the repository's existing text and code licenses; third-party material remains under its source's terms.
 
 ## Evidence on Hand
