@@ -4,47 +4,39 @@ This file gives durable repository guidance to Cursor, Claude, and other AI-assi
 
 ## Repository status
 
-`security-watch` currently contains a README and repository metadata only. It is **not** yet an Astro project:
+`security-watch` is a minimal Astro project with a blank home page:
 
-- There is no `package.json`, so `npm install`, `npm run build`, and the supplied npm scripts cannot run yet.
-- There is no `astro.config.mjs`, Tailwind configuration, `src/styles/`, or `src/` directory.
-- There is no `wrangler.toml`, Cloudflare configuration, or `dist/` directory.
-- No Cloudflare Pages deployment is configured in the checked-out repository.
+- `npm run build` creates a static site in `dist/`; `npm run preview` serves that built output locally.
+- `astro.config.mjs` sets `output: "static"`, so pages are prerendered at build time.
+- Tailwind is not installed or configured.
+- There is no Wrangler configuration, Cloudflare adapter, or Cloudflare deployment configuration in the repository. Cloudflare Pages is intended to deploy through Git integration configured in the Cloudflare dashboard.
 
-Do not report the site as deployed or claim that Astro, Tailwind, Wrangler, `dist/`, or the scripts below are present until they are added and verified.
+Do not report the site as deployed unless a deployment has been verified. Do not claim that Tailwind, Wrangler, or a Cloudflare adapter is present.
 
 ## Intended stack
 
 - Static Astro site, with `astro build` writing production output to `dist/`
-- Existing styling patterns should be reused in `src/styles/`
-- Tailwind should be treated as a future enhancement unless it is explicitly added and configured
-- Static Cloudflare Pages deployment through Wrangler assets
+- All pages must be prerendered at build time. Keep `output: "static"`; do not opt pages out of prerendering, add server endpoints, or introduce runtime rendering.
+- Cloudflare Pages Git integration deploys the generated `dist/` directory.
+- Tailwind should be treated as a future enhancement unless it is explicitly added and configured.
 
-Do not add `@astrojs/cloudflare` to establish an ordinary static deployment. An adapter is appropriate only if the project intentionally moves to SSR.
+Do not add `@astrojs/cloudflare` or Wrangler configuration for this static Git-integrated Pages deployment. An adapter is appropriate only if the project intentionally moves to SSR.
 
-## Initial Astro setup
+## Astro commands
 
-Before framework or deployment commands can work, scaffold or add Astro and its package scripts in this repository. Use the official Astro package setup and verify the generated files rather than assuming a template.
-
-The intended package scripts should include:
+The project uses npm and defines these scripts:
 
 ```json
 {
   "scripts": {
+    "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "cf:dev": "npm run build && wrangler dev --local",
-    "cf:deploy": "npx wrangler deploy",
-    "cf:preview": "npx wrangler preview"
+    "preview": "astro preview"
   }
 }
 ```
 
-Only add the exact scripts above after the corresponding tools and configuration have been installed.
-
-## Development
-
-After Astro is installed, the normal local workflow is:
+Install dependencies and run the local development server or build preview with:
 
 ```bash
 npm install
@@ -53,59 +45,43 @@ npm run build
 npm run preview
 ```
 
-The repository does not currently define a `dev` script or an `astro dev` background-server integration. Do not invent those commands; verify the final scripts and framework version from `package.json`.
+Run `npm run build` before `npm run preview`; the preview serves the generated static files in `dist/`.
 
-## Cloudflare Pages / Wrangler setup
+## Cloudflare Pages Git integration
 
-Once this repository becomes a static Astro project, configure deployment only with verified repository files.
+Cloudflare Pages deployment is configured by connecting the GitHub repository in the Cloudflare dashboard. Do not add Workers deployment configuration to this repository to set up Pages.
 
-The intended static deployment model is:
+Use these Pages project settings:
 
-- `astro.config.mjs` uses `output: "static"`
-- `wrangler.toml` sets `[assets] directory = "./dist"`
-- `wrangler.toml` sets `[build] command = "npm run build"`
-- The build output is `dist/`
-- No Cloudflare SSR adapter is used
-
-Create or adjust these settings only when adding real deployment configuration. An empty `[previews]` block is not currently present and should not be claimed or removed until the repository has a Wrangler configuration that requires it.
-
-Useful commands after the relevant scripts and configuration exist:
-
-```bash
-npm run build
-npx wrangler deploy
-npx wrangler preview
-npx wrangler dev --local
-npm run cf:deploy
-npm run cf:preview
-npm run cf:dev
-```
-
-Recommended Cloudflare dashboard values, to use only after the configuration is established:
-
+- Connect the `vancouvercommunitynetwork/security-watch` GitHub repository.
 - Root directory: `/`
 - Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
-- Preview command: `npx wrangler preview`
-- Node.js version: `22`
+- Build output directory: `dist`
+- Production branch: `main`
+- Build environment variable: `NODE_VERSION=22.23.4` (Node.js 22, matching the package's minimum supported version).
+- Enable branch preview deployments. Git-integrated Pages creates preview deployments for non-production branches and pull requests without changing the production deployment.
+
+The build command generates the static site; Pages publishes the contents of `dist/`. No deploy or preview CLI command is needed for this Git integration. For local verification, use `npm run build` followed by `npm run preview`; this does not require Cloudflare credentials.
 
 ## Deployment gotchas
 
-- This repository is static-oriented, not SSR-oriented. Do not add a Cloudflare adapter unless SSR is intentionally requested.
-- Wrangler must deploy from `dist/`. If `dist/` is stale or missing, fix the Astro build first.
-- Tailwind is not installed or configured in the current repository. Reuse existing CSS patterns after the site structure exists; do not add Tailwind casually.
-- Verify every deployment command against `package.json` and the final Wrangler configuration before using or documenting it.
+- This repository is static-only. Do not add runtime rendering, server endpoints, or an SSR adapter.
+- Cloudflare Pages Git integration uses `npm run build` and publishes `dist/`. Do not document `[assets]` or `wrangler deploy` as Pages configuration; those are Workers deployment concepts.
+- Tailwind is not installed or configured. Reuse existing CSS patterns if styling is added; do not add Tailwind casually.
+- Verify the Pages dashboard settings against the intended repository root, build command, output directory, production branch, and Node.js version.
 
 ## Preferred git workflow
 
 - Keep `develop` as the active integration branch if it is created or adopted for the project.
 - Do not update `main` until a change is reviewed and accepted.
 - Promote only reviewed changes to `main`.
-- The current checkout has only `main` and a feature branch locally; no `develop` branch is currently checked out or configured in this worktree.
 
 ## Documentation
 
 Primary Astro docs: https://docs.astro.build
+Cloudflare Pages Git integration: https://developers.cloudflare.com/pages/configuration/git-integration/
+Cloudflare Pages build configuration: https://developers.cloudflare.com/pages/configuration/build-configuration/
+Cloudflare Pages build image and Node.js versions: https://developers.cloudflare.com/pages/configuration/build-image/
 
 Consult these guides before related changes:
 
